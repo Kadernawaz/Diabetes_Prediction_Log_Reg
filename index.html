@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090c">
+<meta name="description" content="Nightshift is a cinematic diabetes classification demo powered by Kader Nawaz's logistic regression model.">
+<title>Nightshift • Diabetes Screening Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#09090c;--panel:#111116;--text:#f7f0ed;--sub:#c3b9be;--red:#ff464f;--line:#393037;--mono:Consolas,'Courier New',monospace;--display:Impact,'Arial Narrow',sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}
+button,input{font:inherit}button,a,input{touch-action:manipulation}a{color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid #fff5c9;outline-offset:5px}
+.shell{width:min(100% - 3rem,1280px);margin-inline:auto}
+header{position:sticky;z-index:5;top:0;background:#0b0a0ef2;border-bottom:1px solid #3a252d;backdrop-filter:blur(14px)}
+.top{height:4.5rem;display:flex;gap:1.4rem;align-items:center;justify-content:space-between}
+.brand{text-decoration:none;display:flex;gap:.7rem;align-items:center;font-weight:850;letter-spacing:.11em;font-size:.93rem;white-space:nowrap}
+.cross{display:grid;place-items:center;background:var(--red);color:#160d12;width:2rem;height:2rem;font-size:1.46rem;line-height:1;box-shadow:0 0 20px #ff464f4f}
+nav{display:flex;gap:clamp(.85rem,3vw,2.2rem)}
+nav a{font:700 .78rem var(--mono);text-decoration:none;text-transform:uppercase;letter-spacing:.08em;color:var(--sub)}
+nav a:hover,nav a[aria-current="location"]{color:#ff726e}
+.hero{min-height:clamp(630px,83svh,950px);position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;background:#1d101b}
+.scenery,.hero::before,.hero::after,.rain{position:absolute;inset:0;pointer-events:none}
+.scenery{z-index:-4;inset:-3%;background:radial-gradient(ellipse at 75% 65%,#69222d,transparent 65%),#0d101b;background-image:url('hospital.webp'),radial-gradient(ellipse at 75% 65%,#69222d,transparent 65%);background-size:cover;background-position:65% 58%;transform:translate(var(--shift-x,0),var(--shift-y,0)) scale(1.04);transition:transform .7s cubic-bezier(.2,.6,.2,1)}
+.hero::before{content:"";z-index:-3;background:linear-gradient(90deg,#0b090ff5 1%,#0b090fd9 28%,#0b090f54 62%,#09091016),linear-gradient(0deg,#0b090f 0%,transparent 34%,transparent 77%,#09090f73 100%)}
+.hero::after{content:"";z-index:-2;opacity:.18;background:repeating-linear-gradient(0deg,transparent 0 4px,#020207 4px 5px)}
+.rain{width:100%;height:100%;z-index:-1}
+.hero-inner{padding:6rem 0 8.5rem;animation:arrive .85s both}
+@keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font:700 .83rem/1.35 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:#ff7b78;display:flex;align-items:center;gap:.75rem}
+.eyebrow::before{content:"";width:2rem;height:2px;background:var(--red);box-shadow:0 0 13px var(--red)}
+h1,h2,p{margin:0}
+h1{font:400 clamp(5rem,12vw,11.2rem)/.82 var(--display);text-transform:uppercase;letter-spacing:-.028em;margin:1.65rem 0 1.45rem;text-shadow:0 10px 65px #19050791}
+h1 span{display:block;color:var(--red)}
+.hero p{max-width:29rem;color:#e0d5da;font-size:1.075rem;margin-bottom:1.75rem}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-height:3.3rem;padding:.65rem 1.15rem;border:1px solid transparent;color:#17070c;background:var(--red);font-weight:850;text-decoration:none;transition:background .2s,box-shadow .2s,transform .2s}
+.button:hover{background:#ff7174;box-shadow:0 0 32px #ff464f55;transform:translateY(-2px)}
+.button.secondary{color:var(--text);background:#1e1a20;border-color:#52424b}
+.button.secondary:hover{background:#2f242d;box-shadow:none}
+.button:disabled{opacity:.65;cursor:wait;transform:none}
+.hero-foot{position:absolute;bottom:1.5rem;left:0;right:0}
+.hero-foot .shell{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid #f7c2c34f;padding-top:.85rem;color:#dfcbd5;font:700 .76rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.section{padding:clamp(3.5rem,8vw,7rem) 0;background:radial-gradient(ellipse at 95% 0%,#291119 0,transparent 48%),var(--bg)}
+.section-title{margin:1rem 0 .75rem;font:400 clamp(3.25rem,7vw,6rem)/.96 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.section-intro{color:var(--sub);max-width:48rem;margin-bottom:2rem}
+.station{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.46fr);gap:1rem;align-items:start}
+.console,.monitor{background:var(--panel);border:1px solid var(--line);position:relative}
+.console{padding:clamp(1rem,3vw,2rem)}
+.console::before,.monitor::before{content:"";position:absolute;top:-1px;left:-1px;width:44px;height:4px;background:var(--red)}
+.console-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.console-head h3,.monitor h3{font-size:1.2rem;margin:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+.field{min-width:0}
+label{display:block;font-weight:700;font-size:.91rem;margin-bottom:.35rem}
+.input-wrap{position:relative}
+input{min-width:0;width:100%;height:3rem;padding:.5rem .75rem;background:#0b0a0f;border:1px solid #564650;color:var(--text);border-radius:0}
+input::placeholder{color:#a298a0}
+input:focus{border-color:var(--red);outline:0;box-shadow:0 0 0 2px #ff464f55}
+input[aria-invalid="true"]{border-color:#ff747c}
+.field small{display:block;color:var(--sub);margin-top:.25rem;font-size:.78rem}
+.field small.error,#form-error{color:#ff8e93}
+#form-error{margin-top:.85rem}
+.actions{display:flex;gap:.9rem;flex-wrap:wrap;padding-top:1.4rem;align-items:center}
+.textbutton{background:none;border:0;padding:.4rem;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.textbutton:hover{color:white}
+.monitor{padding:1.35rem;min-height:20rem;overflow:hidden}
+@media(min-width:781px) and (min-height:550px){.monitor{position:sticky;top:5.5rem}}
+.monitor h3{margin-top:.6rem}
+.monitor p{color:var(--sub);font-size:.91rem;margin:.7rem 0}
+.status{font:700 .79rem var(--mono);letter-spacing:.11em;text-transform:uppercase;color:#ff8c87;display:flex;gap:.65rem;align-items:center}
+.status::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.trace{height:4.25rem;margin:1.15rem -.05rem;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#332226 0 1px,transparent 1px 18px),repeating-linear-gradient(0deg,#332226 0 1px,transparent 1px 18px)}
+.signal{position:absolute;inset:0;background:#ff565d;clip-path:polygon(0 50%,28% 50%,34% 41%,38% 50%,43% 50%,47% 74%,52% 9%,58% 60%,64% 50%,100% 50%,100% 54%,64% 54%,57% 65%,52% 17%,48% 82%,43% 54%,37% 54%,34% 46%,29% 54%,0 54%);filter:drop-shadow(0 0 4px #ff4655)}
+.trace::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ff50573b,transparent);animation:sweep 3s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#score{font:400 3.25rem/1 var(--display);margin:.75rem 0;color:#ff7977}
+.meter{width:100%;height:.42rem;display:block;accent-color:var(--red)}
+.about{border-top:1px solid var(--line);padding:3.3rem 0;color:var(--sub)}
+.about .shell{display:grid;grid-template-columns:1fr 1.7fr;gap:1.5rem}
+.about h2{font:400 clamp(2rem,4vw,3rem)/1 var(--display);text-transform:uppercase;color:var(--text)}
+.about p+p{margin-top:.8rem}
+.cursor{position:fixed;z-index:20;width:2rem;height:2rem;left:0;top:0;border:.06rem solid #ff8682;border-radius:50%;pointer-events:none;opacity:0;translate:-50% -50%;transition:opacity .2s,scale .2s;box-shadow:0 0 12px #ff464f55}
+.cursor.active{opacity:.75}.cursor.over{scale:1.45}
+@media(max-width:780px){.station,.about .shell{grid-template-columns:1fr}.hero{min-height:670px}.scenery{background-position:64% 50%}.hero::before{background:linear-gradient(90deg,#09080fe8,#09080f65),linear-gradient(0deg,#09080f,transparent 45%)}}
+@media(max-width:470px){.shell{width:calc(100% - 2rem)}.top{gap:.6rem}.brand{font-size:.74rem;gap:.4rem}.cross{width:1.55rem;height:1.55rem;font-size:1.2rem}nav{gap:.7rem}nav a{font-size:.7rem;letter-spacing:0}.hero{min-height:620px}.hero-inner{padding:4.5rem 0 7rem}h1{font-size:clamp(4.3rem,18vw,6rem)}.hero-foot .shell{font-size:.68rem}.fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.cursor,.rain{display:none}.scenery{transform:none}}
+</style>
+<link rel="preload" href="hospital.webp" as="image">
+</head>
+<body>
+<header><div class="top shell">
+<a href="#entrance" class="brand"><span class="cross" aria-hidden="true">+</span> NIGHTSHIFT</a>
+<nav aria-label="Hospital navigation"><a href="#entrance" aria-current="location">Entrance</a><a href="#intake">Intake</a><a href="#about">Model</a></nav>
+</div></header>
+<main>
+<section class="hero" id="entrance" aria-labelledby="hero-title">
+<div class="scenery" aria-hidden="true"></div><canvas class="rain" aria-hidden="true"></canvas>
+<div class="shell hero-inner">
+<div class="eyebrow">Diabetes screening demo</div>
+<h1 id="hero-title">Night<span>Shift</span></h1>
+<p>Step out of the rain and into the intake bay. Enter eight measurements to see how the trained model classifies a case.</p>
+<a class="button" href="#intake"><span aria-hidden="true">✚</span> Enter hospital</a>
+</div>
+<div class="hero-foot"><div class="shell"><span>Hospital entrance</span><span>Diabetes intake</span></div></div>
+</section>
+<section class="section" id="intake" aria-labelledby="intake-title"><div class="shell">
+<div class="eyebrow">Intake bay</div>
+<h2 class="section-title" id="intake-title">Patient intake</h2>
+<p class="section-intro">Enter values within the model’s training bounds or load a sample case. This educational demo cannot provide a diagnosis.</p>
+<div class="station">
+<form id="intake-form" class="console" novalidate>
+<div class="console-head"><h3>Measurements</h3><button class="button secondary" id="sample" type="button">Load sample case</button></div>
+<div class="fields" id="fields"></div>
+<p id="form-error" role="alert" hidden></p>
+<div class="actions"><button type="submit" class="button" id="run">Run prediction</button><button type="reset" class="textbutton">Clear measurements</button></div>
+</form>
+<aside class="monitor" id="monitor" aria-labelledby="monitor-title" tabindex="-1">
+<div class="status" id="status">Standby</div>
+<div class="trace" aria-hidden="true"><div class="signal"></div></div>
+<div aria-live="polite" aria-atomic="true">
+<h3 id="monitor-title">Prediction monitor</h3>
+<p id="readout">Complete the intake form to view the classifier output.</p>
+<div id="score-wrap" hidden>
+<div id="score"></div><progress class="meter" id="meter" max="100" value="0" aria-label="Model score for class 1"></progress>
+<p>Model score for class 1. It does not measure your personal risk.</p>
+</div>
+</div>
+</aside>
+</div></div></section>
+<section class="about" id="about"><div class="shell">
+<h2>About the model</h2>
+<div><p>Nightshift uses Kader Nawaz’s trained logistic regression model. Flask scales the submitted measurements using the notebook’s training bounds before calling the classifier.</p>
+<p>Use sample or de-identified data. The app processes measurements in memory and does not save them.</p></div>
+</div></section>
+</main>
+<div class="cursor" aria-hidden="true"></div>
+<script>
+const schema = [
+  ['Pregnancies','Pregnancies','',0,17,'1',6],
+  ['Glucose','Glucose','mg/dL',44,199,'any',148],
+  ['BloodPressure','Diastolic blood pressure','mmHg',24,122,'any',72],
+  ['SkinThickness','Triceps skinfold thickness','mm',7,99,'any',35],
+  ['Insulin','Insulin','µU/mL',14,846,'any',30.5],
+  ['BMI','Body mass index','kg/m²',18.2,67.1,'any',33.6],
+  ['DiabetesPedigreeFunction','Diabetes pedigree function','',0.078,2.42,'any',0.627],
+  ['Age','Age','years',21,81,'1',50]
+];
+const byId = id => document.getElementById(id);
+const form = byId('intake-form');
+const run = byId('run');
+const navigation = document.querySelectorAll('nav a');
+const hero = byId('entrance');
+let pending;
+for (const [key,label,unit,min,max,step,sample] of schema) {
+  byId('fields').insertAdjacentHTML('beforeend', `<div class="field">
+    <label for="${key}">${label}${unit ? ` (${unit})` : ''}</label>
+    <div class="input-wrap"><input id="${key}" name="${key}" type="number" min="${min}" max="${max}" step="${step}" required placeholder="${sample}" aria-describedby="${key}-hint"></div>
+    <small id="${key}-hint">${min} to ${max}</small></div>`);
+}
+function fieldError(input, message = '') {
+  if (message) input.setAttribute('aria-invalid','true');
+  else input.removeAttribute('aria-invalid');
+  const hint = byId(input.id + '-hint');
+  hint.textContent = message || input.min + ' to ' + input.max;
+  hint.classList.toggle('error',Boolean(message));
+}
+function errorsOff() {
+  byId('form-error').hidden = true;
+  for (const [key] of schema) fieldError(byId(key));
+}
+function setMonitor(status, title, copy, score = null) {
+  byId('status').textContent = status;
+  byId('monitor-title').textContent = title;
+  byId('readout').textContent = copy;
+  byId('score-wrap').hidden = score === null;
+  if (score !== null) {
+    byId('score').textContent = score.toFixed(1) + '%';
+    byId('meter').value = score;
+  }
+}
+function standby() {
+  pending?.abort();
+  pending = undefined;
+  run.disabled = false;
+  run.textContent = 'Run prediction';
+  setMonitor('Standby','Prediction monitor','Complete the intake form to view the classifier output.');
+}
+byId('sample').addEventListener('click', () => {
+  for (const [key,,,,,,sample] of schema) byId(key).value = sample;
+  errorsOff();
+  standby();
+  setMonitor('Sample loaded','Prediction monitor','The sample measurements are ready to run.');
+});
+form.addEventListener('input', event => {
+  fieldError(event.target);
+  byId('form-error').hidden = true;
+  standby();
+});
+form.addEventListener('reset', () => { errorsOff(); standby(); });
+function showErrors(message, fields = {}) {
+  byId('form-error').textContent = message;
+  byId('form-error').hidden = false;
+  for (const [key] of schema) if (fields[key]) fieldError(byId(key),fields[key]);
+  form.querySelector('[aria-invalid="true"]')?.focus();
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  errorsOff();
+  const values = {}, invalid = {};
+  for (const [key] of schema) {
+    const input = byId(key);
+    if (!input.validity.valid || !Number.isFinite(input.valueAsNumber)) {
+      invalid[key] = (input.step === '1' ? 'Enter a whole number' : 'Enter a number') +
+        ` between ${input.min} and ${input.max}.`;
+    } else values[key] = input.valueAsNumber;
+  }
+  if (Object.keys(invalid).length) {
+    showErrors('Check the highlighted measurements.',invalid);
+    return;
+  }
+  pending?.abort();
+  const controller = new AbortController();
+  pending = controller;
+  run.disabled = true;
+  run.textContent = 'Running…';
+  setMonitor('Processing','Running prediction','Submitting the measurements to the classifier.');
+  try {
+    if (location.protocol === 'file:') throw new Error('Open Nightshift from the Flask server at http://127.0.0.1:5000 to run predictions.');
+    const response = await fetch('/predict',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(values),signal:controller.signal
+    });
+    const data = await response.json();
+    if (pending !== controller) return;
+    if (!response.ok) {
+      showErrors(data.error || 'Prediction failed.',data.fields);
+      setMonitor('Standby','Prediction monitor','Correct the measurements and try again.');
+      return;
+    }
+    setMonitor('Complete',data.prediction === 1 ? 'Class 1 · Positive' : 'Class 0 · Negative',
+      'This is the trained model’s classification for the submitted inputs.',data.positive_score * 100);
+    byId('monitor').focus({preventScroll:true});
+    byId('monitor').scrollIntoView({block:'nearest'});
+  } catch (error) {
+    if (pending !== controller) return;
+    setMonitor('Unavailable','Prediction monitor','The classifier did not return a result.');
+    showErrors(location.protocol === 'file:' ? error.message : 'Could not reach the prediction service. Check that Flask is running and try again.');
+  } finally {
+    if (pending === controller) {
+      pending = undefined;
+      run.disabled = false;
+      run.textContent = 'Run prediction';
+    }
+  }
+});
+
+function updateSection() {
+  const offset = innerHeight * .52;
+  const active = ['about','intake','entrance'].find(id => byId(id).getBoundingClientRect().top <= offset);
+  for (const link of navigation) {
+    if (link.hash === '#' + active) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+addEventListener('scroll',updateSection,{passive:true});
+addEventListener('resize',updateSection);
+updateSection();
+
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const pointer = matchMedia('(pointer: fine)');
+const cursor = document.querySelector('.cursor');
+document.addEventListener('pointermove', event => {
+  if (motion.matches || !pointer.matches || event.pointerType !== 'mouse') return;
+  cursor.classList.add('active');
+  cursor.classList.toggle('over', Boolean(event.target.closest('a,button,input')));
+  cursor.style.transform = `translate(${event.clientX}px,${event.clientY}px)`;
+}, {passive:true});
+document.addEventListener('pointerleave',() => cursor.classList.remove('active'));
+hero.addEventListener('pointermove', event => {
+  if (motion.matches || !pointer.matches || event.pointerType !== 'mouse') return;
+  const area = hero.getBoundingClientRect();
+  hero.style.setProperty('--shift-x', (0.5 - (event.clientX - area.left)/area.width) * 20 + 'px');
+  hero.style.setProperty('--shift-y', (0.5 - (event.clientY - area.top)/area.height) * 15 + 'px');
+});
+hero.addEventListener('pointerleave',() => {
+  hero.style.removeProperty('--shift-x');hero.style.removeProperty('--shift-y');
+});
+const canvas = document.querySelector('.rain');
+const ctx = canvas.getContext('2d');
+let drops = [], frame, visible = false, lastTime = 0;
+function resizeRain() {
+  canvas.width = hero.clientWidth;
+  canvas.height = hero.clientHeight;
+  drops = Array.from({length: Math.ceil(canvas.width / 10)}, () => ({
+    x:Math.random()*canvas.width,y:Math.random()*canvas.height,
+    length:8+Math.random()*19,speed:350+Math.random()*410,alpha:.08+Math.random()*.24
+  }));
+}
+function rain(time) {
+  const elapsed = lastTime ? Math.min((time-lastTime)/1000,.034) : 0;
+  lastTime = time;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for (const drop of drops) {
+    ctx.strokeStyle = `rgba(220,198,211,${drop.alpha})`;
+    ctx.beginPath();
+    ctx.moveTo(drop.x,drop.y);ctx.lineTo(drop.x-drop.length*.25,drop.y+drop.length);ctx.stroke();
+    drop.y += drop.speed*elapsed;drop.x -= drop.speed*elapsed*.25;
+    if (drop.y > canvas.height || drop.x < 0) {
+      drop.y = -drop.length;drop.x = Math.random()*canvas.width;
+    }
+  }
+  frame = requestAnimationFrame(rain);
+}
+function manageRain() {
+  cancelAnimationFrame(frame);
+  lastTime = 0;
+  if (visible && !motion.matches && !document.hidden && ctx) frame = requestAnimationFrame(rain);
+}
+new ResizeObserver(resizeRain).observe(hero);
+new IntersectionObserver(([entry]) => { visible = entry.isIntersecting;manageRain(); }).observe(hero);
+motion.addEventListener('change',manageRain);
+document.addEventListener('visibilitychange',manageRain);
+</script>
+</body>
+</html>
